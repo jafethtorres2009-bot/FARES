@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ediciones Fares</title>
+<!-- W3.CSS Framework -->
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<style>
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #f1f1f1;
+  }
+  .w3-bar-block .w3-bar-item {
+    padding: 12px 16px;
+  }
+  .barra-superior {
+    background-color: #2b2b2b;
+  }
+  .barra-titulo {
+    background-color: #3a3a3a;
+  }
+  .contenedor-form {
+    max-width: 900px;
+    margin: 30px auto;
+    background: #ffffff;
+    border: 1px solid #ddd;
+  }
+  label {
+    font-weight: bold;
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 4px;
+  }
+  input[type=text], input[type=email] {
+    margin-bottom: 4px;
+  }
+  .btn-guardar {
+    background-color: #2b2b2b !important;
+    color: white !important;
+    margin-top: 20px;
+  }
+  .btn-secundario {
+    margin-top: 20px;
+    margin-left: 10px;
+  }
+  #mensaje-confirmacion {
+    display: none;
+  }
+  #tabla-clientes th {
+    background-color: #3a3a3a;
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<!-- Encabezado principal -->
+<div class="w3-bar barra-superior w3-large">
+  <span class="w3-bar-item w3-padding-16" style="font-weight:bold;">Ediciones Fares</span>
+</div>
+
+<!-- Menú de navegación -->
+<div class="w3-bar w3-light-grey w3-border-bottom">
+  <a href="#" class="w3-bar-item w3-button w3-padding-large">Principal</a>
+  <a href="#" class="w3-bar-item w3-button w3-padding-large">Libros</a>
+  <a href="#" class="w3-bar-item w3-button w3-padding-large">Inventario</a>
+  <a href="#" class="w3-bar-item w3-button w3-padding-large">Contacto</a>
+</div>
+
+<!-- Contenedor del formulario -->
+<div class="contenedor-form w3-card">
+
+  <!-- Título de sección -->
+  <div class="barra-titulo w3-padding w3-white">
+    <h3 style="margin:0;">Ingresar datos del cliente</h3>
+  </div>
+
+  <form class="w3-container w3-padding-16" id="form-cliente">
+
+    <!-- Código / Nombre -->
+    <div class="w3-row-padding">
+      <div class="w3-third">
+        <label for="codigo">Código</label>
+        <input class="w3-input w3-border" type="text" id="codigo" name="codigo" placeholder="Id del cliente" required>
+      </div>
+      <div class="w3-twothird">
+        <label for="nombre">Nombre</label>
+        <input class="w3-input w3-border" type="text" id="nombre" name="nombre" placeholder="Nombre del cliente" required>
+      </div>
+    </div>
+
+    <!-- Dirección -->
+    <div class="w3-row-padding">
+      <div class="w3-col" style="width:100%">
+        <label for="direccion">Dirección</label>
+        <input class="w3-input w3-border" type="text" id="direccion" name="direccion" placeholder="">
+      </div>
+    </div>
+
+    <!-- Teléfono residencial / Celular -->
+    <div class="w3-row-padding">
+      <div class="w3-half">
+        <label for="tel_residencial">Teléfono residencial</label>
+        <input class="w3-input w3-border" type="text" id="tel_residencial" name="tel_residencial" placeholder="Teléfono residencial">
+      </div>
+      <div class="w3-half">
+        <label for="celular">Celular</label>
+        <input class="w3-input w3-border" type="text" id="celular" name="celular" placeholder="Teléfono celular">
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="w3-row-padding">
+      <div class="w3-half">
+        <label for="email">Email</label>
+        <input class="w3-input w3-border" type="email" id="email" name="email" placeholder="Correo electrónico">
+      </div>
+    </div>
+
+    <!-- Botones -->
+    <button type="submit" class="w3-button btn-guardar">Guardar</button>
+    <button type="button" onclick="limpiarFormulario()" class="w3-button w3-grey btn-secundario">Limpiar</button>
+    <button type="button" onclick="borrarTodo()" class="w3-button w3-red btn-secundario">Borrar todos los guardados</button>
+
+    <p id="mensaje-confirmacion" class="w3-text-green"><b>✓ Cliente guardado correctamente en el navegador.</b></p>
+  </form>
+</div>
+
+<!-- Tabla de clientes guardados -->
+<div class="contenedor-form w3-card w3-margin-bottom">
+  <div class="barra-titulo w3-padding w3-white">
+    <h3 style="margin:0;">Clientes guardados</h3>
+  </div>
+  <div class="w3-container w3-padding-16" style="overflow-x:auto;">
+    <table class="w3-table-all w3-hoverable" id="tabla-clientes">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Dirección</th>
+          <th>Tel. residencial</th>
+          <th>Celular</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo-tabla">
+        <!-- Filas generadas dinámicamente -->
+      </tbody>
+    </table>
+    <p id="sin-registros" class="w3-text-grey">Aún no hay clientes guardados.</p>
+  </div>
+</div>
+
+<script>
+  const CLAVE_STORAGE = "edicionesFaresClientes";
+
+  // Obtiene la lista de clientes guardados en localStorage
+  function obtenerClientes() {
+    const datos = localStorage.getItem(CLAVE_STORAGE);
+    return datos ? JSON.parse(datos) : [];
+  }
+
+  // Guarda la lista completa de clientes en localStorage
+  function guardarClientes(lista) {
+    localStorage.setItem(CLAVE_STORAGE, JSON.stringify(lista));
+  }
+
+  // Dibuja la tabla con los clientes guardados
+  function renderizarTabla() {
+    const clientes = obtenerClientes();
+    const cuerpo = document.getElementById("cuerpo-tabla");
+    const sinRegistros = document.getElementById("sin-registros");
+    cuerpo.innerHTML = "";
+
+    if (clientes.length === 0) {
+      sinRegistros.style.display = "block";
+      return;
+    }
+    sinRegistros.style.display = "none";
+
+    clientes.forEach(function(cliente) {
+      const fila = document.createElement("tr");
+      fila.innerHTML =
+        "<td>" + cliente.codigo + "</td>" +
+        "<td>" + cliente.nombre + "</td>" +
+        "<td>" + cliente.direccion + "</td>" +
+        "<td>" + cliente.tel_residencial + "</td>" +
+        "<td>" + cliente.celular + "</td>" +
+        "<td>" + cliente.email + "</td>";
+      cuerpo.appendChild(fila);
+    });
+  }
+
+  // Manejo del envío del formulario
+  document.getElementById("form-cliente").addEventListener("submit", function(evento) {
+    evento.preventDefault();
+
+    const nuevoCliente = {
+      codigo: document.getElementById("codigo").value.trim(),
+      nombre: document.getElementById("nombre").value.trim(),
+      direccion: document.getElementById("direccion").value.trim(),
+      tel_residencial: document.getElementById("tel_residencial").value.trim(),
+      celular: document.getElementById("celular").value.trim(),
+      email: document.getElementById("email").value.trim()
+    };
+
+    const clientes = obtenerClientes();
+    clientes.push(nuevoCliente);
+    guardarClientes(clientes);
+
+    renderizarTabla();
+    limpiarFormulario();
+
+    const mensaje = document.getElementById("mensaje-confirmacion");
+    mensaje.style.display = "block";
+    setTimeout(function() { mensaje.style.display = "none"; }, 2500);
+  });
+
+  function limpiarFormulario() {
+    document.getElementById("form-cliente").reset();
+  }
+
+  function borrarTodo() {
+    if (confirm("¿Seguro que deseas borrar todos los clientes guardados en este navegador?")) {
+      localStorage.removeItem(CLAVE_STORAGE);
+      renderizarTabla();
+    }
+  }
+
+  // Cargar la tabla al abrir la página
+  renderizarTabla();
+</script>
+
+</body>
+</html>
